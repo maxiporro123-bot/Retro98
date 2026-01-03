@@ -2,202 +2,247 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Windows 98 OG</title>
+<title>Windows 98 Chat</title>
+
 <style>
-body{margin:0;height:100vh;background:#0080c0;font-family:'MS Sans Serif',sans-serif;display:flex;flex-direction:column;user-select:none}
-.desktop{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;padding:12px;gap:12px;position:relative}
-.icon{text-align:center;cursor:pointer;width:64px}
-.icon img{width:48px;height:48px;image-rendering:pixelated;border-radius:4px}
-.icon span{display:block;margin-top:4px;font-size:12px;background:rgba(0,0,128,0.4);padding:2px;border-radius:3px;text-shadow:1px 1px 1px black}
-.window{position:absolute;top:100px;left:100px;width:500px;background:silver;border:2px outset white;box-shadow:3px 3px 6px rgba(0,0,0,0.4);z-index:5}
-.window-header{background:navy;color:white;padding:4px 6px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;cursor:move}
-.window-header button{width:20px;height:20px;background:silver;border:2px outset white;font-weight:bold;cursor:pointer;line-height:14px}
-.window-content{background:#c0c0c0;padding:4px;font-size:13px}
-.taskbar{height:40px;background:silver;border-top:2px solid white;border-left:2px solid gray;display:flex;align-items:center;padding:4px}
-.start-button{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#c0c0c0;border:2px outset white;font-weight:bold;cursor:pointer;color:black}
-.start-button:active{border:2px inset gray;background:#a0a0a0}
-.color-btn{width:24px;height:24px;border:1px solid #666;cursor:pointer;display:inline-block;margin:2px}
-.tool-btn{padding:4px 6px;border:2px outset white;background:#c0c0c0;cursor:pointer;font-weight:bold;margin:2px}
-canvas{border:2px solid #808080;background:white;touch-action:none}
-#board{display:grid;grid-gap:2px;padding:4px}
-.cell{width:30px;height:30px;background:#c0c0c0;border:2px outset white;text-align:center;line-height:30px;font-weight:bold;cursor:pointer;user-select:none;font-size:18px}
+body {
+  margin:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+#screen {
+  width:640px;
+  height:480px;
+  background:#008080;
+  position:relative;
+  font-family:Tahoma, Arial;
+  user-select:none;
+}
+
+/* ICONOS */
+.icon {
+  width:64px;
+  height:64px;
+  position:absolute;
+  text-align:center;
+  color:white;
+  font-size:11px;
+  cursor:default;
+}
+.icon img {
+  width:32px;
+  display:block;
+  margin:4px auto 2px;
+}
+
+/* VENTANA */
+.window {
+  width:380px;
+  height:260px;
+  background:#c0c0c0;
+  border:2px solid #000;
+  box-shadow:3px 3px #404040;
+  position:absolute;
+  display:none;
+}
+
+.titlebar {
+  background:#000080;
+  color:white;
+  padding:3px;
+  font-size:12px;
+  cursor:move;
+  display:flex;
+  justify-content:space-between;
+}
+
+.chatMain {
+  display:flex;
+  height:230px;
+}
+
+.contacts {
+  width:110px;
+  background:#dfdfdf;
+  border-right:2px inset #808080;
+  font-size:11px;
+  overflow:auto;
+  padding:2px;
+}
+
+.contact {
+  padding:2px;
+  cursor:pointer;
+}
+.contact:hover {
+  background:#000080;
+  color:white;
+}
+
+.chatArea {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+.messages {
+  flex:1;
+  background:white;
+  border:2px inset #808080;
+  margin:3px;
+  overflow:auto;
+  font-size:11px;
+  padding:3px;
+}
+
+.input {
+  display:flex;
+  margin:3px;
+}
+.input input {
+  flex:1;
+}
+.input button {
+  width:60px;
+}
 </style>
 </head>
+
 <body>
 
-<div class="desktop" id="desktop">
-  <div class="icon" onclick="openWindow('Mi PC')">
-    <img src="assets/computer.png"><span>Mi PC</span>
+<div id="screen">
+
+  <!-- ICONO CHAT -->
+  <div class="icon" id="chatIcon" style="left:8px;top:8px;">
+    <img src="assets/chat.png">
+    Chat
   </div>
-  <div class="icon" onclick="openWindow('Papelera')">
-    <img src="assets/recycle_bin.png"><span>Papelera</span>
+
+  <!-- VENTANA CHAT -->
+  <div class="window" id="chatWindow" style="top:80px;left:120px;">
+    <div class="titlebar" id="chatBar">
+      💬 Chat
+      <span id="closeChat">✖</span>
+    </div>
+
+    <div class="chatMain">
+      <div class="contacts" id="contacts">
+        <b>Contactos</b>
+        <div class="contact" id="globalBtn">🌐 Global</div>
+      </div>
+
+      <div class="chatArea">
+        <div class="messages" id="messages"></div>
+        <div class="input">
+          <input id="msgInput" autocomplete="off">
+          <button id="sendBtn">Enviar</button>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="icon" onclick="openPaintWindow()">
-    <img src="assets/paint.png"><span>Paint</span>
-  </div>
-  <div class="icon" onclick="openMinesWindow()">
-    <img src="assets/mine.png"><span>Buscaminas</span>
-  </div>
+
 </div>
 
-<div class="taskbar"><div class="start-button">🪟 Inicio</div></div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
-<script>
-let desktop=document.getElementById('desktop'), z=10;
+const SUPABASE_URL = "https://vozvwfllsqxyjqufonzv.supabase.co";
+const SUPABASE_KEY = "PEGA_AQUI_TU_ANON_PUBLIC_KEY";
 
-// Arrastrar ventanas
-let activeWin=null, offsetX=0, offsetY=0;
-function dragStart(e,win){activeWin=win; offsetX=e.clientX-win.offsetLeft; offsetY=e.clientY-win.offsetTop; win.style.zIndex=++z; document.onmousemove=dragMove; document.onmouseup=dragEnd;}
-function dragMove(e){if(!activeWin) return; activeWin.style.left=(e.clientX-offsetX)+'px'; activeWin.style.top=(e.clientY-offsetY)+'px';}
-function dragEnd(){document.onmousemove=null; document.onmouseup=null; activeWin=null;}
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Ventana genérica
-function openWindow(title){
-  const win=document.createElement('div'); win.className='window'; win.style.left=80+Math.random()*100+'px'; win.style.top=60+Math.random()*100+'px'; win.style.zIndex=++z;
-  const header=document.createElement('div'); header.className='window-header'; header.onmousedown=e=>dragStart(e,win); header.innerHTML=title+' <button onclick="this.closest(\'.window\').remove()">X</button>'; win.appendChild(header);
-  const content=document.createElement('div'); content.className='window-content'; content.innerHTML=`<p>Ventana de <b>${title}</b></p>`; win.appendChild(content);
-  desktop.appendChild(win);
+/* ===== USUARIO ===== */
+let username = localStorage.getItem("win98_name");
+if (!username) {
+  username = prompt("Tu nombre:");
+  localStorage.setItem("win98_name", username);
+}
+await supabase.from("users").insert({ name: username });
+
+/* ===== UI ===== */
+chatIcon.ondblclick = () => chatWindow.style.display = "block";
+closeChat.onclick = () => chatWindow.style.display = "none";
+
+/* ===== CHAT ===== */
+let room = "global";
+
+async function loadMessages() {
+  messages.innerHTML = "";
+  const { data } = await supabase
+    .from("messages")
+    .select("*")
+    .eq("room", room)
+    .order("created_at");
+
+  data.forEach(addMsg);
 }
 
-// Agregar icono al escritorio
-function addDesktopIcon(imgData,name){
-  const icon=document.createElement('div'); icon.className='icon';
-  icon.innerHTML=`<img src="${imgData}" width="48"><span>${name}</span>`;
-  icon.onclick=()=>{ 
-    const win=document.createElement('div'); win.className='window';
-    win.style.left=100+Math.random()*50+'px'; win.style.top=100+Math.random()*50+'px'; win.style.zIndex=++z;
-    const header=document.createElement('div'); header.className='window-header'; header.onmousedown=e=>dragStart(e,win);
-    header.innerHTML=name+' <button onclick="this.closest(\'.window\').remove()">X</button>'; win.appendChild(header);
-    const content=document.createElement('div'); content.className='window-content';
-    content.innerHTML=`<img src="${imgData}" style="max-width:100%;max-height:300px;">`; win.appendChild(content);
-    desktop.appendChild(win);
-  };
-  desktop.appendChild(icon);
+function addMsg(m) {
+  const div = document.createElement("div");
+  div.textContent = m.user_name + ": " + m.text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
 }
 
-// PAINT
-function openPaintWindow(){
-  const win=document.createElement('div'); win.className='window';
-  win.style.left=100+Math.random()*50+'px'; win.style.top=100+Math.random()*50+'px'; win.style.zIndex=++z;
-  const header=document.createElement('div'); header.className='window-header'; header.onmousedown=e=>dragStart(e,win); header.innerHTML='Paint <button onclick="this.closest(\'.window\').remove()">X</button>'; win.appendChild(header);
-  const content=document.createElement('div'); content.className='window-content';
-  content.innerHTML=`
-<div id="controls">
-<button class="tool-btn" onclick="setTool('pencil')">✏️ Lápiz</button>
-<button class="tool-btn" onclick="setTool('spray')">💨 Spray</button>
-<button class="tool-btn" onclick="setTool('eraser')">🧽 Goma</button>
-<button class="tool-btn" onclick="clearCanvas()">Limpiar</button>
-<button class="tool-btn" onclick="saveCanvas()">Guardar</button>
-<label>Grosor: <input type="range" id="thickness" min="1" max="10" value="2"></label>
-</div>
-<div id="colors"></div>
-<canvas id="paintCanvas" width="500" height="350"></canvas>`;
-  win.appendChild(content);
-  desktop.appendChild(win);
-  initPaint(win);
-}
+await loadMessages();
 
-function initPaint(win){
-  const canvas=win.querySelector('#paintCanvas');
-  const ctx=canvas.getContext('2d');
-  let painting=false, color='black', tool='pencil', thickness=2;
-
-  const colors=['black','gray','silver','white','maroon','red','orange','yellow','green','lime','teal','cyan','navy','blue','purple','magenta'];
-  const colorsDiv=win.querySelector('#colors');
-  colors.forEach(c=>{
-    const btn=document.createElement('div'); btn.className='color-btn'; btn.style.background=c;
-    btn.onclick=()=>color=c; colorsDiv.appendChild(btn);
-  });
-
-  function drawPoint(x,y){
-    if(tool==='pencil'){ctx.fillStyle=color; ctx.fillRect(x-thickness/2,y-thickness/2,thickness,thickness);}
-    else if(tool==='eraser'){ctx.fillStyle='white'; ctx.fillRect(x-thickness/2,y-thickness/2,thickness*2,thickness*2);}
-    else if(tool==='spray'){for(let i=0;i<30;i++){const dx=(Math.random()-0.5)*thickness*4; const dy=(Math.random()-0.5)*thickness*4; ctx.fillStyle=color; ctx.fillRect(x+dx,y+dy,1,1);}}
-  }
-
-  canvas.addEventListener('mousedown',()=>painting=true);
-  canvas.addEventListener('mouseup',()=>painting=false);
-  canvas.addEventListener('mouseleave',()=>painting=false);
-  canvas.addEventListener('mousemove',e=>{if(!painting)return; const r=canvas.getBoundingClientRect(); drawPoint(e.clientX-r.left,e.clientY-r.top);});
-  canvas.addEventListener('touchstart',e=>{painting=true; e.preventDefault();}, {passive:false});
-  canvas.addEventListener('touchmove',e=>{e.preventDefault(); if(!painting)return; const r=canvas.getBoundingClientRect(); for(const t of e.touches) drawPoint(t.clientX-r.left,t.clientY-r.top);}, {passive:false});
-  canvas.addEventListener('touchend',()=>painting=false);
-
-  win.querySelector('#thickness').oninput=e=>thickness=e.target.value;
-  window.setTool=(t)=>tool=t;
-  window.clearCanvas=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
-  window.saveCanvas=()=>{const dataURL=canvas.toDataURL(); addDesktopIcon(dataURL,'Dibujo');};
-}
-
-// BUSCAMINAS
-function openMinesWindow(){
-  const win=document.createElement('div'); win.className='window';
-  win.style.left=120+Math.random()*50+'px'; win.style.top=120+Math.random()*50+'px'; win.style.zIndex=++z;
-  const header=document.createElement('div'); header.className='window-header'; header.onmousedown=e=>dragStart(e,win); header.innerHTML='Buscaminas <button onclick="this.closest(\'.window\').remove()">X</button>'; win.appendChild(header);
-  const content=document.createElement('div'); content.className='window-content';
-  content.innerHTML=`<img id="smiley" src="assets/smiley.png" style="width:32px;cursor:pointer"><div id="board"></div>`;
-  win.appendChild(content);
-  desktop.appendChild(win);
-
-  initMines(win);
-}
-
-function initMines(win){
-  const rows=8, cols=8, mines=10;
-  let board=[], revealed=[], gameOver=false;
-  const boardDiv=win.querySelector('#board');
-  const smiley=win.querySelector('#smiley');
-  boardDiv.style.display='grid';
-  boardDiv.style.gridTemplateColumns=`repeat(${cols},30px)`;
-  boardDiv.style.gridGap='2px';
-
-  function createBoard(){
-    board=Array(rows).fill(0).map(()=>Array(cols).fill(0));
-    revealed=Array(rows).fill(0).map(()=>Array(cols).fill(false));
-    gameOver=false; smiley.src='assets/smiley.png';
-    let count=0;
-    while(count<mines){
-      const r=Math.floor(Math.random()*rows); const c=Math.floor(Math.random()*cols);
-      if(board[r][c]!==-1){board[r][c]=-1; count++;}
+/* realtime */
+supabase.channel("chat")
+  .on("postgres_changes",
+    { event: "INSERT", schema: "public", table: "messages" },
+    payload => {
+      if (payload.new.room === room) addMsg(payload.new);
     }
-    for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){
-      if(board[r][c]!==-1){
-        let n=0;
-        for(let dr=-1;dr<=1;dr++){for(let dc=-1;dc<=1;dc++){let nr=r+dr,nc=c+dc;if(nr>=0&&nr<rows&&nc>=0&&nc<cols&&board[nr][nc]===-1)n++;}}
-        board[r][c]=n;
-      }
-    }}
-    drawBoard();
-  }
+  ).subscribe();
 
-  function drawBoard(){
-    boardDiv.innerHTML='';
-    for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){
-      const cell=document.createElement('div'); cell.className='cell';
-      cell.dataset.r=r; cell.dataset.c=c;
-      cell.onclick=()=>reveal(r,c);
-      boardDiv.appendChild(cell);
-    }}
-  }
+/* enviar */
+sendBtn.onclick = async () => {
+  if (!msgInput.value) return;
+  await supabase.from("messages").insert({
+    room,
+    user_name: username,
+    text: msgInput.value
+  });
+  msgInput.value = "";
+};
 
-  function reveal(r,c){
-    if(gameOver||revealed[r][c]) return;
-    revealed[r][c]=true;
-    const cell=boardDiv.children[r*cols+c];
-    if(board[r][c]===-1){cell.innerHTML='💣'; gameOver=true; smiley.src='assets/die_smiley.png'; return;}
-    cell.style.background='#c0c0c0';
-    if(board[r][c]>0) cell.innerHTML=board[r][c];
-    else{for(let dr=-1;dr<=1;dr++){for(let dc=-1;dc<=1;dc++){let nr=r+dr,nc=c+dc;if(nr>=0&&nr<rows&&nc>=0&&nc<cols&&!revealed[nr][nc]) reveal(nr,nc);}}}
-    // Victory
-    let won=true;
-    for(let i=0;i<rows;i++){for(let j=0;j<cols;j++){if(board[i][j]!==-1&&!revealed[i][j]) won=false;}}
-    if(won){gameOver=true; smiley.src='assets/smiley.png'; alert('Ganaste!');}
-  }
+/* contactos */
+const { data: users } = await supabase.from("users").select();
+users.forEach(u => {
+  if (u.name === username) return;
+  const div = document.createElement("div");
+  div.className = "contact";
+  div.textContent = u.name;
+  div.onclick = () => {
+    room = [username, u.name].sort().join("_");
+    loadMessages();
+  };
+  contacts.appendChild(div);
+});
 
-  smiley.onclick=createBoard;
-  createBoard();
-}
+globalBtn.onclick = () => {
+  room = "global";
+  loadMessages();
+};
+
+/* ===== DRAG ===== */
+let drag=false,ox=0,oy=0;
+chatBar.onmousedown = e => {
+  drag=true;
+  ox=e.clientX-chatWindow.offsetLeft;
+  oy=e.clientY-chatWindow.offsetTop;
+};
+document.onmousemove = e => {
+  if(!drag)return;
+  chatWindow.style.left=e.clientX-ox+"px";
+  chatWindow.style.top=e.clientY-oy+"px";
+};
+document.onmouseup=()=>drag=false;
 </script>
+
 </body>
 </html>
